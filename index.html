@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>progress tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/progressbar.js"></script>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+<div class="toast" id="toast">Achievement Unlocked!</div>
+
+<div class="layout">
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar">
+    <div class="logo-zone">
+      <div class="logo">
+        <div class="logo-icon">⚡</div>
+        <h2>Progress<span>Tracker</span></h2>
+      </div>
+      <div class="time-chip">
+        <div id="time-display">00:00</div>
+        <div class="ready-txt">ONLINE</div>
+      </div>
+    </div>
+
+    <nav>
+      <button class="active">
+        <i class="fa-solid fa-house"></i> Dashboard
+      </button>
+      <button onclick="toggleCourseModal()">
+        <i class="fa-solid fa-circle-plus"></i> New Course
+      </button>
+      <button onclick="toggleFocus()">
+        <i class="fa-solid fa-bullseye"></i> Focus Mode
+      </button>
+      <button onclick="toggleAI()">
+        <i class="fa-solid fa-robot"></i> AI Assistant
+      </button>
+      <button onclick="resetData()" class="reset-btn">
+        <i class="fa-solid fa-trash-can"></i> Reset Data
+      </button>
+    </nav>
+
+    <div class="xp-zone">
+      <div class="xp-label">
+        <span>EXPERIENCE</span>
+        <span id="xp-num">0 XP</span>
+      </div>
+      <div class="xp-bar-bg">
+        <div class="xp-bar-fill" id="xp-fill" style="width:0%"></div>
+      </div>
+      <div class="level-badge">
+        <i class="fa-solid fa-crown"></i>
+        <span id="level-txt">Level 1 — Beginner</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===== MAIN ===== -->
+  <main>
+    <header>
+      <div class="search-bar">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" placeholder="Search courses..." oninput="filterCourses(this.value)">
+      </div>
+      <div class="header-right">
+        <div class="stats-badge" id="player-stats-header">LVL 1 · 0 XP</div>
+      </div>
+    </header>
+
+    <div class="content-wrapper">
+
+      <div class="section-header"><h3>Dashboard Stats</h3></div>
+      <section id="stats-grid"></section>
+
+      <div class="section-header"><h3>Your Courses</h3></div>
+      <section id="courses-container" class="courses-grid"></section>
+
+      <div class="section-header"><h3>Global Leaderboard</h3></div>
+      <section class="leaderboard-card">
+        <div id="leaderboard-list"></div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- ===== MOBILE NAV ===== -->
+<div class="mobile-nav">
+  <button class="active" title="Home"><i class="fa-solid fa-house"></i></button>
+  <button onclick="toggleCourseModal()" title="Add Course"><i class="fa-solid fa-plus"></i></button>
+  <button onclick="toggleFocus()" title="Focus Mode"><i class="fa-solid fa-bullseye"></i></button>
+  <button onclick="toggleAI()" title="AI Assistant"><i class="fa-solid fa-robot"></i></button>
+</div>
+
+<!-- ===== FOCUS MODAL ===== -->
+<div id="focusOverlay" class="modal-overlay">
+  <div class="focus-box">
+    <div class="focus-label">⚡ DEEP FOCUS SESSION</div>
+    <div id="timer">25:00</div>
+    <div class="focus-controls">
+      <button class="btn-primary" id="focusBtn" onclick="handleTimer()">▶ START SESSION</button>
+      <button class="btn-ghost" onclick="exitFocus()">EXIT MODE</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== COURSE MODAL ===== -->
+<div id="courseModal" class="modal-overlay">
+  <div class="modal-content">
+    <h3><i class="fa-solid fa-folder-plus"></i> &nbsp;New Course</h3>
+    <div class="input-group">
+      <label>Course Title</label>
+      <input type="text" id="newCourseTitle" placeholder="e.g. React Mastery">
+    </div>
+    <div class="input-row">
+      <div class="input-group">
+        <label>Total Lessons</label>
+        <input type="number" id="newCourseLessons" value="10" min="1">
+      </div>
+      <div class="input-group">
+        <label>Icon</label>
+        <select id="newCourseIcon">
+          <option value="fa-code">Code</option>
+          <option value="fa-palette">Design</option>
+          <option value="fa-brain">Logic</option>
+          <option value="fa-database">Database</option>
+          <option value="fa-shield">Security</option>
+          <option value="fa-chart-line">Data Science</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="toggleCourseModal()" style="flex:1">Cancel</button>
+      <button class="btn-primary" onclick="addNewCourse()" style="flex:2">CREATE COURSE</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CERTIFICATE MODAL ===== -->
+<div id="certModal" class="modal-overlay">
+  <div class="certificate-wrap">
+    <div class="cert-inner">
+      <div class="cert-badge"><i class="fa-solid fa-award"></i></div>
+      <h1>MASTERY AWARD</h1>
+      <div class="cert-line"></div>
+      <p>This certifies successful completion of</p>
+      <h2 id="cert-course-name">COURSE</h2>
+      <div class="cert-footer">
+        <span>⚡ LearningOS Certified</span>
+        <span id="cert-date">2026</span>
+      </div>
+    </div>
+    <div class="cert-cta">
+      <button class="btn-primary" onclick="closeCert()" style="width:100%">🏆 CLAIM ACHIEVEMENT</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== AI ASSISTANT PANEL ===== -->
+<div id="aiAssistant" class="ai-panel">
+  <div class="ai-header">
+    <div class="ai-header-left">
+      <div class="ai-dot"></div>
+      <span class="ai-title">AI ASSISTANT</span>
+    </div>
+    <button class="ai-close" onclick="toggleAI()">×</button>
+  </div>
+  <div id="aiChat" class="chat-area"></div>
+  <div class="ai-input-group">
+    <input type="text" id="aiInput" placeholder="Ask me anything..."
+      onkeypress="if(event.key==='Enter') askAI()">
+    <button class="ai-send" onclick="askAI()">
+      <i class="fa-solid fa-paper-plane"></i>
+    </button>
+  </div>
+</div>
+
+<!-- ===== AUDIO ===== -->
+<audio id="popSound"   src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3"></audio>
+<audio id="levelSound" src="https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.mp3"></audio>
+
+<script src="script.js"></script>
+</body>
+</html>
